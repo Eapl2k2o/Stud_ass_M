@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <div>
+    <h3 class="mb-0">{{ submission.assessment.title }}</h3>
+    <small class="text-muted">Student: {{ submission.student.get_full_name|default:submission.student.username }}
+      · Submitted {{ submission.submitted_at|date:"d M Y H:i" }}</small>
+  </div>
+  <a href="{% url 'submission_list' %}" class="btn btn-outline-secondary align-self-start">Back</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white"><strong>Questions</strong></div>
+      <ol class="list-group list-group-numbered list-group-flush">
+        {% for q in questions %}<li class="list-group-item">{{ q.text|linebreaksbr }}</li>{% endfor %}
+      </ol>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><strong>Uploaded Files</strong></div>
+      <ul class="list-group list-group-flush">
+        {% for f in files %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ f.filename }}</span>
+          <a href="{{ f.file.url }}" download class="btn btn-sm btn-outline-primary">Download</a>
+        </li>
+        {% empty %}<li class="list-group-item text-muted">No files.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5>Evaluation</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Marks (out of {{ submission.assessment.max_marks }})</label>
+            {{ form.marks }}
+            {% for e in form.marks.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Feedback</label>
+            {{ form.feedback }}
+          </div>
+          <button class="btn btn-success">Save Evaluation</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

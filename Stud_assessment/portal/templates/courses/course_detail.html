@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h3 class="mb-0">{{ course.name }}</h3>
+    <small class="text-muted">Trainers:
+      {% for t in course.trainers.all %}{{ t.get_full_name|default:t.username }}{% if not forloop.last %}, {% endif %}{% empty %}not assigned{% endfor %}
+    </small>
+  </div>
+  <div>
+    <a href="{% url 'course_list' %}" class="btn btn-outline-secondary">Back</a>
+    {% if user.role == 'admin' %}
+      <a href="{% url 'enroll_students' course.pk %}" class="btn btn-outline-success">Enroll Students</a>
+    {% endif %}
+    <a href="{% url 'module_add' course.pk %}" class="btn btn-primary">+ Add Module</a>
+  </div>
+</div>
+
+{% for m in modules %}
+<div class="card shadow-sm mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center bg-white">
+    <strong>Module {{ m.order }}: {{ m.title }}</strong>
+    <div>
+      <a href="{% url 'topic_add' m.pk %}" class="btn btn-sm btn-primary">+ Topic</a>
+      <a href="{% url 'module_edit' m.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+      <form method="post" action="{% url 'module_delete' m.pk %}" class="d-inline"
+            onsubmit="return confirm('Delete this module and its topics?');">
+        {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+  <ul class="list-group list-group-flush">
+    {% for t in m.topics.all %}
+    <li class="list-group-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <div><span class="badge bg-info text-dark">Day {{ t.day_number }}</span> {{ t.title }}</div>
+        <div>
+          <a href="{% url 'assessment_add' t.pk %}" class="btn btn-sm btn-success">+ Assessment</a>
+          <a href="{% url 'topic_edit' t.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <form method="post" action="{% url 'topic_delete' t.pk %}" class="d-inline"
+                onsubmit="return confirm('Delete this topic?');">
+            {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+      {% for a in t.assessments.all %}
+      <div class="d-flex justify-content-between align-items-center mt-2 ms-4 small">
+        <span>📝 {{ a.title }} <span class="text-muted">({{ a.max_marks }} marks)</span></span>
+        <div>
+          <a href="{% url 'assessment_edit' a.pk %}" class="btn btn-sm btn-link">Edit</a>
+          <form method="post" action="{% url 'assessment_delete' a.pk %}" class="d-inline"
+                onsubmit="return confirm('Delete this assessment?');">
+            {% csrf_token %}<button class="btn btn-sm btn-link text-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">No topics yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% empty %}
+<p class="text-muted">No modules yet. Click <strong>+ Add Module</strong> to start the syllabus.</p>
+{% endfor %}
+
+{% if user.role == 'admin' %}
+<div class="card shadow-sm mt-4">
+  <div class="card-header bg-white"><strong>Enrolled Students ({{ enrollments|length }})</strong></div>
+  <table class="table mb-0">
+    {% for e in enrollments %}
+    <tr>
+      <td>{{ e.student.get_full_name|default:e.student.username }}</td>
+      <td>{{ e.enrolled_on }}</td>
+      <td class="text-end">
+        <form method="post" action="{% url 'unenroll' e.pk %}" class="d-inline"
+              onsubmit="return confirm('Remove this student from the course?');">
+          {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td class="text-muted">No students enrolled.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

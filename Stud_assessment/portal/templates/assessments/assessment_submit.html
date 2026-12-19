@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <div>
+    <h3 class="mb-0">{{ assessment.title }}</h3>
+    <small class="text-muted">{{ assessment.topic.title }} · {{ assessment.max_marks }} marks</small>
+  </div>
+  <a href="{% url 'student_course' course.pk %}" class="btn btn-outline-secondary align-self-start">Back</a>
+</div>
+
+{% if assessment.instructions %}
+<div class="alert alert-info">{{ assessment.instructions|linebreaksbr }}</div>
+{% endif %}
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white"><strong>Questions</strong></div>
+  <ol class="list-group list-group-numbered list-group-flush">
+    {% for q in questions %}<li class="list-group-item">{{ q.text|linebreaksbr }}</li>
+    {% empty %}<li class="list-group-item text-muted">No questions added.</li>{% endfor %}
+  </ol>
+</div>
+
+{% if submission.status == 'evaluated' %}
+<div class="card border-success shadow-sm mb-3">
+  <div class="card-body">
+    <h5 class="text-success">Result: {{ submission.marks }} / {{ assessment.max_marks }}</h5>
+    <p class="mb-1"><strong>Trainer feedback:</strong></p>
+    <p>{{ submission.feedback|default:"No feedback given."|linebreaksbr }}</p>
+    <small class="text-muted">Evaluated by {{ submission.evaluated_by.get_full_name|default:submission.evaluated_by.username }}
+      on {{ submission.evaluated_at|date:"d M Y" }}</small>
+  </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white"><strong>My Uploaded Files</strong></div>
+  <ul class="list-group list-group-flush">
+    {% for f in submission.files.all %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <a href="{{ f.file.url }}" target="_blank">{{ f.filename }}</a>
+      {% if not locked %}
+      <form method="post" action="{% url 'file_delete' f.pk %}" onsubmit="return confirm('Remove this file?');">
+        {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button>
+      </form>
+      {% endif %}
+    </li>
+    {% empty %}<li class="list-group-item text-muted">No files uploaded yet.</li>{% endfor %}
+  </ul>
+</div>
+
+{% if not locked %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label class="form-label">Upload files (PDF, DOCX, ZIP, PY, PNG, JPG, max 10 MB each)</label>
+      <input type="file" name="files" multiple class="form-control mb-3"
+             accept=".pdf,.docx,.zip,.py,.png,.jpg,.jpeg" required>
+      <button class="btn btn-primary">Upload</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

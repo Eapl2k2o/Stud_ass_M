@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Trainer Dashboard</h3>
+<p class="text-muted">Welcome, {{ user.get_full_name|default:user.username }}!</p>
+<div class="row g-3 mb-4">
+  {% include 'accounts/_stat_card.html' with label='Pending Evaluation' value=pending color='danger' %}
+  {% include 'accounts/_stat_card.html' with label='Evaluated' value=done color='success' %}
+</div>
+<a href="{% url 'submission_list' %}?status=submitted" class="btn btn-danger">Evaluate Submissions</a>
+<a href="{% url 'submission_list' %}" class="btn btn-outline-primary">All Submissions</a>
+
+<h5 class="mt-4">My Courses</h5>
+<div class="row g-3">
+  {% for c in courses %}
+  <div class="col-md-4">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>{{ c.name }}</h5>
+      <a href="{% url 'course_detail' c.pk %}" class="btn btn-sm btn-primary">Manage Syllabus</a>
+    </div></div>
+  </div>
+  {% empty %}<p class="text-muted">No course assigned yet.</p>{% endfor %}
+</div>
+{% endblock %}

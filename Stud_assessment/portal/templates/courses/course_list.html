@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">{% if user.role == 'admin' %}Courses{% else %}My Courses{% endif %}</h3>
+  <div>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back</a>
+    {% if user.role == 'admin' %}<a href="{% url 'course_add' %}" class="btn btn-primary">+ Add Course</a>{% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for c in courses %}
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h5>{{ c.name }}</h5>
+        <p class="text-muted small">{{ c.description|truncatechars:90 }}</p>
+        <span class="badge {% if c.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+          {% if c.is_active %}Active{% else %}Inactive{% endif %}</span>
+      </div>
+      <div class="card-footer bg-white">
+        <a href="{% url 'course_detail' c.pk %}" class="btn btn-sm btn-primary">Open</a>
+        {% if user.role == 'admin' %}
+        <a href="{% url 'course_edit' c.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="post" action="{% url 'course_delete' c.pk %}" class="d-inline"
+              onsubmit="return confirm('Delete this course and all its content?');">
+          {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-muted">No courses available.</p>
+  {% endfor %}
+</div>
+{% endblock %}

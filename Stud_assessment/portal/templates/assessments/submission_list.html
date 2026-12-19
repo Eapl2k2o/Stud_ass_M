@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Student Submissions</h3>
+  <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back</a>
+</div>
+<div class="mb-3">
+  <a href="{% url 'submission_list' %}" class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+  <a href="?status=submitted" class="btn btn-sm {% if status == 'submitted' %}btn-primary{% else %}btn-outline-primary{% endif %}">Pending</a>
+  <a href="?status=evaluated" class="btn btn-sm {% if status == 'evaluated' %}btn-primary{% else %}btn-outline-primary{% endif %}">Evaluated</a>
+</div>
+<div class="card shadow-sm">
+  <table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>Student</th><th>Course</th><th>Assessment</th><th>Submitted</th><th>Status</th><th>Marks</th><th></th></tr></thead>
+    {% for s in submissions %}
+    <tr>
+      <td>{{ s.student.get_full_name|default:s.student.username }}</td>
+      <td>{{ s.assessment.topic.module.course.name }}</td>
+      <td>{{ s.assessment.title }}</td>
+      <td>{{ s.submitted_at|date:"d M Y H:i" }}</td>
+      <td>{% if s.status == 'evaluated' %}<span class="badge bg-success">Evaluated</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
+      <td>{% if s.marks is not None %}{{ s.marks }}/{{ s.assessment.max_marks }}{% else %}-{% endif %}</td>
+      <td class="text-end"><a href="{% url 'submission_review' s.pk %}" class="btn btn-sm btn-primary">{% if s.status == 'evaluated' %}View / Edit{% else %}Evaluate{% endif %}</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No submissions found.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

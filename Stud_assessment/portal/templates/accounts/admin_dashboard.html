@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-4">{{ title }}</h3>
+
+<div class="row g-3 mb-4">
+  {% include 'accounts/_stat_card.html' with label='Students' value=student_count color='primary' %}
+  {% include 'accounts/_stat_card.html' with label='Trainers' value=trainer_count color='success' %}
+  {% include 'accounts/_stat_card.html' with label='Courses' value=course_count color='info' %}
+  {% include 'accounts/_stat_card.html' with label='Submissions' value=submission_count color='warning' %}
+  {% include 'accounts/_stat_card.html' with label='Pending Evaluation' value=pending_count color='danger' %}
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5>Quick Links</h5>
+    <a href="{% url 'user_list' 'student' %}" class="btn btn-outline-primary me-2">Manage Students</a>
+    <a href="{% url 'user_list' 'trainer' %}" class="btn btn-outline-success">Manage Trainers</a>
+    <a href="{% url 'course_list' %}" class="btn btn-outline-info ms-2">Manage Courses</a>
+    <a href="{% url 'submission_list' %}" class="btn btn-outline-warning ms-2">View Submissions</a>
+  </div>
+</div>
+{% endblock %}

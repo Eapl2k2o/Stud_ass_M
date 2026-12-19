@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>My Results</h3>
+  <a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary">Back</a>
+</div>
+<div class="card shadow-sm">
+  <table class="table mb-0">
+    <thead class="table-light"><tr><th>Course</th><th>Assessment</th><th>Submitted</th><th>Status</th><th>Marks</th><th>Feedback</th></tr></thead>
+    {% for s in submissions %}
+    <tr>
+      <td>{{ s.assessment.topic.module.course.name }}</td>
+      <td><a href="{% url 'assessment_submit' s.assessment.pk %}">{{ s.assessment.title }}</a></td>
+      <td>{{ s.submitted_at|date:"d M Y" }}</td>
+      <td>{% if s.status == 'evaluated' %}<span class="badge bg-success">Evaluated</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
+      <td>{% if s.marks is not None %}{{ s.marks }}/{{ s.assessment.max_marks }}{% else %}-{% endif %}</td>
+      <td>{{ s.feedback|truncatechars:60|default:"-" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No submissions yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
