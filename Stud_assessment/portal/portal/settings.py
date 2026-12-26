@@ -27,7 +27,17 @@ SECRET_KEY = 'django-insecure-z#@8hcf+@zbvkesrv8_^0ex+cg*@10roal&24ads^mb3k5g9c!
 DEBUG = True
 
 ALLOWED_HOSTS = []
+import os
 
+SECRET_KEY = os.environ.get("SECRET_KEY")
+
+DEBUG = os.environ.get("DEBUG", "False") == "True"
+
+ALLOWED_HOSTS = [
+    ".onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
 
 # Application definition
 
